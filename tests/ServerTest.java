@@ -23,6 +23,11 @@ public class ServerTest {
       check(get(s,"GET","/media/abc/A.mp4","Range: bytes=10-\r\n").startsWith("HTTP/1.1 416"),"416");
       check(get(s,"GET","/media/not-shared/file","").startsWith("HTTP/1.1 404"),"unknown ID");
       check(get(s,"GET","/","").contains("A &amp; B.mp4"),"browser");
+      check(s.browse("0",false,0,0).contains("Folders"),"folder root");
+      String fid=MediaServer.folderId("Folders","Folder");
+      check(s.browse("Folders",false,0,0).contains(fid),"folder listing");
+      check(s.browse(fid,false,0,0).contains(fid+".abc"),"folder file");
+      check(s.browse(fid+".abc",true,0,0).contains("A &amp;amp; B.mp4"),"folder file metadata");
       check(get(s,"GET","/device.xml","").contains("ContentDirectory:1"),"device description");
       String body="<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:Browse xmlns:u=\""+MediaServer.CD+"\"><ObjectID>Videos</ObjectID><BrowseFlag>BrowseDirectChildren</BrowseFlag><Filter>*</Filter><StartingIndex>0</StartingIndex><RequestedCount>0</RequestedCount><SortCriteria/></u:Browse></s:Body></s:Envelope>";
       resp=request(s,"POST /cd/control HTTP/1.1\r\nHost: 127.0.0.1:"+s.http.getLocalPort()+"\r\nSOAPAction: \""+MediaServer.CD+"#Browse\"\r\nContent-Length: "+body.getBytes(StandardCharsets.UTF_8).length+"\r\n\r\n"+body);
